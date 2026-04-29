@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation 2 — Full Skills Mid-Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1621;
+    --card: #162030;
+    --card2: #1a2840;
+    --ink: #e8eef5;
+    --muted: #8a9bb0;
+    --accent: #2e7bb8;
+    --accent-lt: rgba(46,123,184,0.15);
+    --gold: #c8922a;
+    --gold-lt: rgba(200,146,42,0.15);
+    --correct: #4ade80;
+    --correct-lt: rgba(74,222,128,0.12);
+    --wrong: #f87171;
+    --wrong-lt: rgba(248,113,113,0.12);
+    --border: rgba(255,255,255,0.08);
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #162a44 0%, #0e1621 60%);
+    padding: 52px 32px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(46,123,184,0.2) 0%, transparent 70%);
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px,5vw,40px); font-weight: 800;
+    color: #fff; line-height: 1.1; margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .hero-chip {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 12px;
+    font-size: 12px; color: var(--muted); font-weight: 500;
+  }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 2px; transition: width .4s ease; width: 0%; }
+
+  .section-head { display: flex; align-items: center; gap: 12px; margin: 36px 0 18px; }
+  .section-pill {
+    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; white-space: nowrap;
+  }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px 24px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    transition: border-color .2s;
+  }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .q-text { font-size: 15px; line-height: 1.65; margin-bottom: 16px; color: var(--ink); }
+  .q-text em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+  .options { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: all .15s;
+    font-size: 14px; color: var(--muted);
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-lt); }
+  .opt input[type=radio] { display: none; }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+    flex-shrink: 0; color: var(--muted); transition: all .15s;
+  }
+  .opt.selected .opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt.correct-ans { border-color: var(--correct); background: var(--correct-lt); color: var(--ink); }
+  .opt.correct-ans .opt-letter { background: var(--correct); border-color: var(--correct); color: #000; }
+  .opt.wrong-ans { border-color: var(--wrong); background: var(--wrong-lt); color: var(--ink); }
+  .opt.wrong-ans .opt-letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .opt.disabled { pointer-events: none; }
+
+  .feedback { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--correct-lt); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.wrong { background: var(--wrong-lt); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  .fill-input {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--ink); background: var(--card2);
+    transition: border-color .2s; margin-bottom: 8px;
+  }
+  .fill-input:focus { outline: none; border-color: var(--accent); }
+  .fill-input.correct-input { border-color: var(--correct); background: var(--correct-lt); color: var(--correct); }
+  .fill-input.wrong-input { border-color: var(--wrong); background: var(--wrong-lt); color: var(--wrong); }
+
+  .check-btn {
+    padding: 8px 18px; background: var(--accent); color: #fff;
+    border: none; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background .15s;
+  }
+  .check-btn:hover { background: #2068a0; }
+  .check-btn:disabled { opacity: .4; cursor: default; }
+
+  /* ordering */
+  .order-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .order-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; cursor: grab;
+    font-size: 13px; color: var(--muted); transition: all .15s;
+  }
+  .order-item:hover { border-color: var(--accent); color: var(--ink); }
+  .order-num {
+    width: 22px; height: 22px; border-radius: 4px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .order-check { padding: 8px 16px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  .submit-wrap { margin-top: 44px; text-align: center; }
+  .submit-btn {
+    padding: 15px 48px; background: linear-gradient(135deg, var(--accent), #1a5a90);
+    color: #fff; border: none; border-radius: 8px;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 20px rgba(46,123,184,0.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .submit-btn:hover { transform: translateY(-2px); }
+  .submit-btn:disabled { opacity:.4; transform:none; cursor:default; }
+
+  .results {
+    display: none; background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 36px;
+    text-align: center; margin-top: 40px;
+    box-shadow: var(--shadow);
+  }
+  .results.show { display: block; }
+  .result-score { font-family: 'Syne', sans-serif; font-size: 80px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .result-label { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .result-bar-wrap { background: var(--border); border-radius: 8px; height: 10px; margin: 0 auto 24px; max-width: 360px; overflow: hidden; }
+  .result-bar { height: 100%; border-radius: 8px; transition: width 1.2s ease; width: 0; }
+  .result-msg { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .result-sub { font-size: 14px; color: var(--muted); max-width: 440px; margin: 0 auto 28px; line-height: 1.65; }
+  .breakdown { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px; }
+  .bk-item { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; font-size: 12px; color: var(--muted); }
+  .bk-item strong { display: block; font-size: 22px; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--ink); }
+  .retry-btn { padding: 10px 24px; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .retry-btn:hover { background: var(--accent); color: #fff; }
+
+  @media (max-width: 500px) {
+    .hero { padding: 36px 20px 28px; }
+    .container { padding: 28px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">APTIS B1→B2 · Evaluation 2 of 3</div>
+  <h1>Full Skills<br><span>Mid-Program</span></h1>
+  <div class="hero-meta">
+    <span class="hero-chip">📋 35 Questions</span>
+    <span class="hero-chip">⏱ 35–40 minutes</span>
+    <span class="hero-chip">🎯 Target: 75%+</span>
+    <span class="hero-chip">👤 Diego Rengifo</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="prog-text">0 of 35 answered</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div id="quiz-body"></div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submit-btn" onclick="submitQuiz()">Submit Evaluation</button>
+  </div>
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+const SEC = [
+  {label:"Reading Comprehension", color:"#4a7c59", pill:"#4a7c5922"},
+  {label:"Sentence Ordering", color:"#c8922a", pill:"#c8922a22"},
+  {label:"Linking Words & Discourse Markers", color:"#2e7bb8", pill:"#2e7bb822"},
+  {label:"Vocabulary in Context", color:"#7b3fa0", pill:"#7b3fa022"},
+  {label:"Writing Task Analysis", color:"#b84c2e", pill:"#b84c2e22"},
+];
+
+const questions = [
+  // ── SECTION 1: READING COMPREHENSION (Q1–8) ──
+  { sec:0, type:"mc", num:1,
+    text:"Read the text and answer: <em>'Although social media connects people globally, critics argue it creates superficial relationships and increases loneliness among young adults. Research published in 2023 suggests that heavy users feel more isolated than moderate users.'</em><br><br>What is the main argument of the text?",
+    opts:["Social media is beneficial for global connections.",
+          "Social media may contribute to feelings of isolation despite connecting people.",
+          "Young adults should avoid social media completely.",
+          "Research proves social media is harmful to everyone."], ans:1,
+    exp:"The text acknowledges the connection benefit but focuses on the argument that it creates loneliness — a counter-argument structure typical of B2 texts." },
+  { type:"mc", num:2,
+    text:"Based on the same text above, what does the word <em>'superficial'</em> most likely mean?",
+    opts:["Deep and meaningful","Lacking depth or real substance","Based on research","Globally popular"], ans:1,
+    exp:"'Superficial' means lacking depth or real meaning — the opposite of deep, meaningful connections." },
+  { type:"mc", num:3,
+    text:"Read this opinion: <em>'In my view, remote working is one of the best changes to come out of the pandemic. I can finally spend more time with my family and I'm far more productive at home than in the office.'</em><br><br>The writer's attitude is:",
+    opts:["Neutral — presenting both sides","Negative — they dislike remote working","Positive — they strongly support remote working","Uncertain — they are not sure about remote working"], ans:2,
+    exp:"The phrases 'one of the best changes', 'finally', and 'far more productive' show a very positive, enthusiastic attitude." },
+  { type:"mc", num:4,
+    text:"<em>'Despite earning a good salary, he decided to leave his job and pursue his passion for architecture.'</em><br><br>The word <em>'Despite'</em> tells us that:",
+    opts:["He left because of his salary.",
+          "He left even though his salary was good — the two ideas contrast.",
+          "His salary was not good enough.",
+          "He was passionate about earning money."], ans:1,
+    exp:"'Despite' introduces a contrast: the good salary would normally be a reason to stay, but he left anyway. This is the concessive meaning." },
+  { type:"mc", num:5,
+    text:"Which sentence correctly identifies the writer's IMPLIED opinion?<br><em>'The city's new public transport system, while undeniably impressive, has done little to reduce car usage.'</em>",
+    opts:["The writer thinks the transport system is excellent.",
+          "The writer doubts the transport system has achieved its real goal.",
+          "The writer believes cars should be banned.",
+          "The writer has no opinion on transport."], ans:1,
+    exp:"'Undeniably impressive' praises the system but 'has done little to reduce car usage' implies it has failed its main purpose — the real aim of public transport." },
+  { type:"mc", num:6,
+    text:"In APTIS Reading, when matching headings to paragraphs, which strategy is MOST effective?",
+    opts:["Read the whole paragraph carefully before looking at the headings.",
+          "Read only the last sentence of each paragraph.",
+          "Identify the topic sentence (usually first or second) and match it to a heading.",
+          "Choose the heading with the most words in common with the paragraph."], ans:2,
+    exp:"The topic sentence strategy is most reliable — headings reflect the main idea, which is almost always introduced in the first 1–2 sentences of a paragraph." },
+  { type:"mc", num:7,
+    text:"<em>'Person A: I absolutely love hiking in the mountains — nothing beats the sense of freedom you get out in nature.'</em><br><br>Person A's attitude to hiking is:",
+    opts:["Negative","Uncertain","Enthusiastically positive","Reluctantly positive"], ans:2,
+    exp:"'Absolutely love' and 'nothing beats' are strong positive intensifiers — this is an enthusiastic endorsement." },
+  { type:"fill", num:8,
+    text:"Complete: In APTIS reading, a text that says 'I wouldn't exactly call it enjoyable' expresses a _____ attitude. (positive / negative / neutral)",
+    ans:"negative",
+    exp:"'Wouldn't exactly call it enjoyable' is an understatement — the speaker is being polite but clearly expressing a negative opinion." },
+
+  // ── SECTION 2: SENTENCE ORDERING (Q9–13) ──
+  { sec:1, type:"mc", num:9,
+    text:"Which sentence logically comes FIRST in a paragraph about climate change?",
+    opts:["As a result, global temperatures have risen by over 1°C since the industrial revolution.",
+          "Climate change is one of the most significant challenges facing humanity today.",
+          "Governments around the world are now implementing carbon reduction policies.",
+          "Scientists warn that without action, consequences could be catastrophic by 2100."], ans:1,
+    exp:"In APTIS sentence ordering, the first sentence introduces the general topic. 'Climate change is one of the most significant challenges' is a general topic sentence — the others develop it." },
+  { type:"mc", num:10,
+    text:"Which linking word best connects these two sentences? <em>'The project was delayed for months. _____, the final result exceeded all expectations.'</em>",
+    opts:["Therefore","However","Furthermore","As a result"], ans:1,
+    exp:"'However' introduces a contrast between the negative (delay) and the positive (exceeded expectations). The other options show cause-effect, not contrast." },
+  { type:"mc", num:11,
+    text:"What is the correct order for these sentences about a recipe process?<br>A. The syrup is then boiled at 230 degrees.<br>B. First, the trees are tapped to collect the sap.<br>C. Finally, it is filtered and bottled.<br>D. After collection, nutrients are absorbed overnight.",
+    opts:["A, B, C, D","B, D, A, C","D, B, A, C","C, A, B, D"], ans:1,
+    exp:"Logical process order: B (collect) → D (absorb overnight) → A (boil) → C (filter and bottle). This matches the chronological and logical sequence." },
+  { type:"mc", num:12,
+    text:"Which sentence would most logically CONCLUDE a paragraph arguing that technology improves education?",
+    opts:["Technology was first introduced in schools in the 1990s.",
+          "Some teachers still prefer traditional methods.",
+          "It is clear, therefore, that technology is a valuable tool for enhancing the learning experience.",
+          "Students spend an average of 6 hours per day on their devices."], ans:2,
+    exp:"Concluding sentences summarise the argument and often use 'therefore', 'thus', or 'in conclusion'. They restate the main point without introducing new information." },
+  { type:"fill", num:13,
+    text:"In APTIS sentence ordering tasks, what type of sentence is always placed FIRST and provided as an example? (one or two words)",
+    ans:"topic sentence",
+    exp:"APTIS always gives the topic sentence (the first sentence) as an example. Your job is to order the remaining sentences logically." },
+
+  // ── SECTION 3: LINKING WORDS (Q14–21) ──
+  { sec:2, type:"mc", num:14,
+    text:"_____ the heavy rain, the outdoor concert went ahead as planned.",
+    opts:["Although","Despite","Even though","However"], ans:1,
+    exp:"'Despite' + noun/noun phrase. 'Although' and 'Even though' require a full clause (subject + verb). 'Despite the rain' = correct. 'Despite it rained' = wrong." },
+  { type:"mc", num:15,
+    text:"The new library is modern and well-equipped. _____, it is rarely used by students.",
+    opts:["Furthermore","Therefore","Nevertheless","As a result"], ans:2,
+    exp:"'Nevertheless' (= in spite of this) introduces a contrasting fact. 'Furthermore' adds information, 'Therefore/As a result' show consequence." },
+  { type:"mc", num:16,
+    text:"She studied architecture _____ she had always been passionate about design.",
+    opts:["despite","because","however","nevertheless"], ans:1,
+    exp:"'Because' introduces a reason/cause. The sentence explains WHY she studied architecture — a cause-effect relationship." },
+  { type:"mc", num:17,
+    text:"The report highlights two key issues. _____, it suggests three possible solutions.",
+    opts:["However","In addition","As a result","Despite"], ans:1,
+    exp:"'In addition' / 'Furthermore' add new related information to what was already said. 'However' would contrast, not add." },
+  { type:"fill", num:18,
+    text:"Choose the correct linker: 'He worked very hard. _____, he didn't get the promotion.' (contrast)",
+    ans:"However",
+    exp:"'However' is used to introduce a contrast or unexpected result. Other options: 'Nevertheless' or 'Even so' also work." },
+  { type:"mc", num:19,
+    text:"_____ living in a big city has many advantages, it can also be stressful and expensive.",
+    opts:["Despite","However","Although","Nevertheless"], ans:2,
+    exp:"'Although' + full clause. 'Despite' would require: 'Despite the advantages of living in a big city'." },
+  { type:"mc", num:20,
+    text:"Which sentence uses a linking word INCORRECTLY?",
+    opts:["He was tired; however, he continued working.",
+          "She passed the exam. Furthermore, she got the highest mark.",
+          "Despite he was tired, he continued working.",
+          "The project failed due to poor planning."], ans:2,
+    exp:"'Despite' cannot be followed by a subject + verb. Correct: 'Despite being tired' or 'Despite his tiredness' or 'Although he was tired'." },
+  { type:"mc", num:21,
+    text:"'The city introduced a new cycling lane. _____, car traffic decreased by 15%.'",
+    opts:["However","In addition","As a result","Despite"], ans:2,
+    exp:"'As a result' shows cause and effect — the cycling lane CAUSED the traffic decrease. This is a logical consequence." },
+
+  // ── SECTION 4: VOCABULARY IN CONTEXT (Q22–28) ──
+  { sec:3, type:"mc", num:22,
+    text:"The word <em>'innovative'</em> is closest in meaning to:",
+    opts:["traditional","creative and new","expensive","complicated"], ans:1,
+    exp:"'Innovative' = introducing new ideas or methods. Frequently used in APTIS texts about technology, business, and design." },
+  { type:"mc", num:23,
+    text:"Choose the correct word: 'The architect's design was _____ — it combined ancient Roman styles with ultra-modern materials.'",
+    opts:["monotonous","groundbreaking","predictable","cautious"], ans:1,
+    exp:"'Groundbreaking' = revolutionary, doing something that has never been done before. Perfect for describing innovative architectural work." },
+  { type:"mc", num:24,
+    text:"'The new policy aims to _____ the gap between rich and poor communities.'",
+    opts:["widen","narrow","ignore","celebrate"], ans:1,
+    exp:"'Narrow the gap' is a collocation meaning to reduce the difference. 'Bridge the gap' is also correct and very common." },
+  { type:"fill", num:25,
+    text:"Choose the correct form: 'The research team made a significant _____ in cancer treatment.' (break / breakthrough / breakout)",
+    ans:"breakthrough",
+    exp:"'Breakthrough' = a sudden, important discovery or development. 'Breakout' = escape or sudden success. These are confusable words." },
+  { type:"mc", num:26,
+    text:"Which word best completes the sentence? 'After years of effort, the two countries finally reached a _____ agreement on trade.'",
+    opts:["groundbreaking","mutual","controversial","vague"], ans:1,
+    exp:"'Mutual agreement' = an agreement that both parties accept. 'Mutual' describes something shared or felt by both sides." },
+  { type:"mc", num:27,
+    text:"'The government implemented new _____ to protect the environment from industrial pollution.'",
+    opts:["regulations","celebrations","innovations","occupations"], ans:0,
+    exp:"'Regulations' = official rules or laws designed to control activities. Used frequently in APTIS texts about environment and society." },
+  { type:"fill", num:28,
+    text:"Complete with one word: 'He was so _____ in his work that he didn't notice the time.' (deeply involved / absorbed)",
+    ans:"absorbed",
+    exp:"'Absorbed in something' = completely focused on it. 'Engrossed' is a synonym. Both are B2-level vocabulary words." },
+
+  // ── SECTION 5: WRITING TASK ANALYSIS (Q29–35) ──
+  { sec:4, type:"mc", num:29,
+    text:"In APTIS Writing, which of the following is the MOST appropriate opening for a formal email to a university president?",
+    opts:["Hey! I'm writing about the cancelled trip...",
+          "Dear Mr. Johnson, I am writing with regard to the recent cancellation of the science centre trip.",
+          "Hi, I heard the trip was cancelled and I'm pretty disappointed.",
+          "To whom it may concern, the trip cancellation is something I want to talk about."], ans:1,
+    exp:"Formal emails use: 'Dear + title + surname', 'I am writing with regard to/concerning/in connection with'. 'Hey' and 'Hi' are informal. 'To whom it may concern' is too formal/impersonal for this context." },
+  { type:"mc", num:30,
+    text:"Which closing is CORRECT for a formal email?",
+    opts:["See you soon!","Love,","Yours sincerely, Diego Rengifo","Take care,"], ans:2,
+    exp:"Formal emails end with: 'Yours sincerely' (when you know the name) or 'Yours faithfully' (when you don't know the name). Always include your full name." },
+  { type:"mc", num:31,
+    text:"Read Diego's sentence: <em>'I think it is a good idea because it is interesting and it will help people.'</em><br>Which B2 rewrite is BEST?",
+    opts:["I think it's a great idea because it's interesting and helpful.",
+          "In my view, this initiative is highly beneficial as it has the potential to both engage participants and make a meaningful impact on the community.",
+          "It's interesting and helpful, so it's a good idea.",
+          "I believe this is good and interesting."], ans:1,
+    exp:"B2 writing uses: opinion phrases ('In my view'), formal vocabulary ('initiative', 'beneficial', 'potential'), subordination ('as it has'), and range of expression." },
+  { type:"mc", num:32,
+    text:"In an informal email to a friend (40–50 words), which style is CORRECT for APTIS?",
+    opts:["I am writing to express my disappointment regarding the aforementioned event.",
+          "Hey! I just heard the trip got cancelled — I'm gutted! I think I'll keep my spot for the new date though. Let me know what you decide!",
+          "The trip cancellation is unfortunate. I plan to attend the rescheduled event.",
+          "Dear Friend, I write to notify you of my intention to attend."], ans:1,
+    exp:"Informal emails use contractions, colloquial expressions ('gutted', 'let me know'), exclamation marks, and a conversational tone." },
+  { type:"mc", num:33,
+    text:"What is the APTIS Writing word count target for the LONGEST task?",
+    opts:["20–30 words","40–50 words","80–100 words","120–150 words"], ans:3,
+    exp:"APTIS Writing Part 4 (the formal email to someone in authority) requires 120–150 words. This is the highest-weighted task." },
+  { type:"mc", num:34,
+    text:"Which sentence demonstrates the BEST use of a discourse marker for a B2 formal email?",
+    opts:["But I still want to go.",
+          "And also I think it is very important.",
+          "However, I would appreciate being kept informed of any updates regarding the new schedule.",
+          "So I think you should tell me what happens next."], ans:2,
+    exp:"'However' + formal vocabulary ('appreciate', 'being kept informed', 'regarding') = B2 level. Avoid starting sentences with 'But', 'And', or 'So' in formal writing." },
+  { type:"fill", num:35,
+    text:"In APTIS Writing Part 3 (group chat responses), what is the target word count per answer?",
+    ans:"40 words",
+    exp:"Each of the three group chat responses should be approximately 40 words. Total = about 120 words for Part 3." },
+];
+
+let answered = {};
+const totalQ = questions.length;
+let currentSec = -1;
+
+function buildQuiz() {
+  const body = document.getElementById('quiz-body');
+  questions.forEach((q, i) => {
+    if (q.sec !== undefined && q.sec !== currentSec) {
+      currentSec = q.sec;
+      const s = SEC[q.sec];
+      const sh = document.createElement('div');
+      sh.className = 'section-head';
+      sh.innerHTML = `<span class="section-pill" style="background:${s.pill};color:${s.color};border:1px solid ${s.color}44">${'S' + (q.sec+1)}</span>
+        <div class="section-title">${s.label}</div>`;
+      body.appendChild(sh);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${i}`;
+    const letters = ['A','B','C','D'];
+
+    if (q.type === 'mc') {
+      card.innerHTML = `
+        <div class="q-num">Question ${q.num}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="options" id="opts-${i}">
+          ${q.opts.map((o,j)=>`
+            <label class="opt" id="opt-${i}-${j}" onclick="selectOpt(${i},${j})">
+              <input type="radio" name="q${i}" value="${j}">
+              <div class="opt-letter">${letters[j]}</div>
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="fb-${i}"></div>`;
+    } else {
+      card.innerHTML = `
+        <div class="q-num">Question ${q.num}</div>
+        <div class="q-text">${q.text}</div>
+        <input class="fill-input" id="fill-${i}" type="text" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')checkFill(${i})">
+        <button class="check-btn" id="fillbtn-${i}" onclick="checkFill(${i})">Check ✓</button>
+        <div class="feedback" id="fb-${i}"></div>`;
+    }
+    body.appendChild(card);
+  });
+}
+
+function selectOpt(qi, oi) {
+  if (answered[qi] !== undefined) return;
+  answered[qi] = oi;
+  updateProgress();
+  const q = questions[qi];
+  document.querySelectorAll(`#opts-${qi} .opt`).forEach((el, j) => {
+    el.classList.add('disabled');
+    if (j === q.ans) el.classList.add('correct-ans');
+    if (j === oi && oi !== q.ans) el.classList.add('wrong-ans');
+    if (j === oi && oi === q.ans) el.classList.add('correct-ans');
+  });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show');
+  if (oi === q.ans) {
+    fb.classList.add('correct');
+    fb.innerHTML = `✅ <strong>Correct!</strong> ${q.exp}`;
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = `❌ <strong>Incorrect.</strong> Correct: <strong>"${q.opts[q.ans]}"</strong>. ${q.exp}`;
+  }
+}
+
+function checkFill(qi) {
+  const input = document.getElementById(`fill-${qi}`);
+  const btn = document.getElementById(`fillbtn-${qi}`);
+  if (answered[qi] !== undefined) return;
+  const userAns = input.value.trim().toLowerCase().replace(/['']/g,"'");
+  const correct = questions[qi].ans.toLowerCase();
+  const alternatives = {'negative':['negative'],'topic sentence':['topic sentence','the topic sentence'],
+    'absorbed':['absorbed','engrossed'],'breakthrough':['breakthrough'],
+    '40 words':['40 words','40','about 40 words','approximately 40 words']};
+  const alts = alternatives[correct] || [correct];
+  const isCorrect = alts.includes(userAns) || alts.some(a => userAns.includes(a));
+  answered[qi] = isCorrect ? 1 : 0;
+  input.disabled = true; btn.disabled = true;
+  updateProgress();
+  input.classList.add(isCorrect ? 'correct-input' : 'wrong-input');
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show');
+  if (isCorrect) {
+    fb.classList.add('correct');
+    fb.innerHTML = `✅ <strong>Correct!</strong> ${questions[qi].exp}`;
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = `❌ <strong>Incorrect.</strong> Correct answer: <strong>"${questions[qi].ans}"</strong>. ${questions[qi].exp}`;
+  }
+}
+
+function updateProgress() {
+  const n = Object.keys(answered).length;
+  const pct = Math.round(n / totalQ * 100);
+  document.getElementById('prog-text').textContent = `${n} of ${totalQ} answered`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function submitQuiz() {
+  let correct = 0;
+  const secScores = {};
+  questions.forEach((q, i) => {
+    const sk = q.sec !== undefined ? q.sec : currentSec;
+    if (!secScores[sk]) secScores[sk] = {c:0,t:0};
+    secScores[sk].t++;
+    if (q.type==='mc' && answered[i]===q.ans) { correct++; secScores[sk].c++; }
+    if (q.type==='fill' && answered[i]===1) { correct++; secScores[sk].c++; }
+  });
+
+  const pct = Math.round(correct / totalQ * 100);
+  const color = pct>=75?'#4ade80':pct>=60?'#c8922a':'#f87171';
+  const gradColor = pct>=75?'linear-gradient(90deg,#4ade80,#22c55e)':pct>=60?'linear-gradient(90deg,#c8922a,#e0a030)':'linear-gradient(90deg,#f87171,#dc2626)';
+  const msg = pct>=80?'🏆 Excellent B2 Performance!':pct>=75?'✅ B2 Level Confirmed!':pct>=60?'⚠️ Almost There — Keep Pushing!':'📚 More Practice Needed';
+  const sub = pct>=75?'You have demonstrated strong B2 competency across all skills. Prepare for the final mock test.':'Review your weakest sections and use the resources in your study plan before the final evaluation.';
+
+  let bkHtml = '';
+  Object.keys(secScores).forEach(k => {
+    const s = secScores[k];
+    bkHtml += `<div class="bk-item"><strong>${s.c}/${s.t}</strong>${SEC[k]?.label||'Section'}</div>`;
+  });
+
+  const res = document.getElementById('results');
+  res.innerHTML = `
+    <div class="result-score" style="color:${color}">${pct}%</div>
+    <div class="result-label">${correct} of ${totalQ} correct</div>
+    <div class="result-bar-wrap"><div class="result-bar" id="rbar" style="background:${gradColor}"></div></div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-sub">${sub}</div>
+    <div class="breakdown">${bkHtml}</div>
+    <button class="retry-btn" onclick="location.reload()">🔄 Retry Test</button>`;
+  res.classList.add('show');
+  setTimeout(()=>{ document.getElementById('rbar').style.width = pct+'%'; }, 100);
+  res.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('submit-btn').disabled = true;
+}
+
+buildQuiz();
+</script>
+</body>
+</html>

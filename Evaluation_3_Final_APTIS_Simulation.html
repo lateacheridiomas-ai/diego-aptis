@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Evaluation — APTIS B2 Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f7;
+    --card: #ffffff;
+    --ink: #1c1c1c;
+    --muted: #888;
+    --accent: #1e3a6e;
+    --accent-lt: #eef2f9;
+    --gold: #c8922a;
+    --gold-lt: #fdf3e0;
+    --correct: #1a5c38;
+    --correct-lt: #d4f4e2;
+    --wrong: #8b1a1a;
+    --wrong-lt: #fde8e8;
+    --border: #e8e4de;
+    --shadow: 0 2px 20px rgba(28,28,28,0.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font-family:'DM Sans',sans-serif; min-height:100vh; }
+
+  .hero {
+    background: var(--accent);
+    padding: 56px 32px 44px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:'FINAL';
+    position:absolute; right:-20px; bottom:-30px;
+    font-family:'Playfair Display',serif; font-size:130px; font-weight:900;
+    color:rgba(255,255,255,0.04); line-height:1; pointer-events:none;
+    letter-spacing:-4px;
+  }
+  .hero-label {
+    font-family:'DM Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--gold-lt); margin-bottom:10px;
+  }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(26px,6vw,46px); font-weight:900; color:#fff; line-height:1.1; margin-bottom:6px; }
+  .hero h2 { font-family:'DM Sans',sans-serif; font-size:15px; color:rgba(255,255,255,0.55); font-weight:400; margin-bottom:20px; }
+  .hero-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .hero-chip { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:4px; padding:4px 12px; font-size:12px; color:#fff; font-weight:500; }
+
+  .timer-bar {
+    background: var(--gold);
+    padding: 10px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family:'DM Mono',monospace; font-size:12px; color:#fff; font-weight:500;
+  }
+  #timer { font-size:16px; font-weight:500; }
+
+  .container { max-width:800px; margin:0 auto; padding:40px 24px 80px; }
+
+  .progress-wrap { margin-bottom:32px; }
+  .progress-label { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px; font-family:'DM Mono',monospace; }
+  .progress-bar { height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; width:0%; }
+
+  .section-head { margin:36px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--accent); display:flex; align-items:baseline; gap:12px; }
+  .section-num-box {
+    background:var(--accent); color:#fff;
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1.5px;
+    padding:3px 10px; border-radius:3px; text-transform:uppercase; white-space:nowrap;
+  }
+  .section-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--accent); }
+  .section-pts { font-size:11px; color:var(--muted); margin-left:auto; white-space:nowrap; }
+
+  .q-card { background:var(--card); border-radius:10px; padding:22px 24px; margin-bottom:12px; border:1.5px solid var(--border); box-shadow:var(--shadow); }
+  .q-num { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+  .q-text { font-family:'Playfair Display',serif; font-size:16px; line-height:1.65; margin-bottom:16px; }
+  .q-text em { font-style:italic; color:var(--accent); }
+
+  .opts { display:flex; flex-direction:column; gap:7px; }
+  .opt { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:7px; border:1.5px solid var(--border); cursor:pointer; transition:all .15s; font-size:14px; user-select:none; }
+  .opt:hover { border-color:var(--accent); background:var(--accent-lt); }
+  .opt input[type=radio] { display:none; }
+  .opt-box { width:28px; height:28px; border-radius:5px; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:11px; font-weight:500; flex-shrink:0; color:var(--muted); transition:all .15s; }
+  .opt.selected .opt-box { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .opt.correct-ans { border-color:var(--correct); background:var(--correct-lt); }
+  .opt.correct-ans .opt-box { background:var(--correct); border-color:var(--correct); color:#fff; }
+  .opt.wrong-ans { border-color:var(--wrong); background:var(--wrong-lt); }
+  .opt.wrong-ans .opt-box { background:var(--wrong); border-color:var(--wrong); color:#fff; }
+  .opt.disabled { pointer-events:none; }
+
+  .feedback { display:none; margin-top:10px; padding:10px 14px; border-radius:7px; font-size:13px; line-height:1.5; }
+  .feedback.show { display:block; }
+  .feedback.correct { background:var(--correct-lt); color:var(--correct); border-left:3px solid var(--correct); }
+  .feedback.wrong { background:var(--wrong-lt); color:var(--wrong); border-left:3px solid var(--wrong); }
+
+  .fill-input { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:7px; font-size:14px; color:var(--ink); background:var(--bg); transition:border-color .2s; margin-bottom:8px; font-family:'DM Sans',sans-serif; }
+  .fill-input:focus { outline:none; border-color:var(--accent); }
+  .fill-input.correct-input { border-color:var(--correct); background:var(--correct-lt); color:var(--correct); }
+  .fill-input.wrong-input { border-color:var(--wrong); background:var(--wrong-lt); color:var(--wrong); }
+  .check-btn { padding:8px 18px; background:var(--accent); color:#fff; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; }
+  .check-btn:disabled { opacity:.4; cursor:default; }
+
+  .submit-wrap { margin-top:44px; text-align:center; }
+  .submit-btn { padding:16px 52px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:17px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; box-shadow:0 4px 24px rgba(30,58,110,0.3); transition:transform .15s, box-shadow .15s; letter-spacing:.5px; }
+  .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(30,58,110,0.4); }
+  .submit-btn:disabled { opacity:.4; transform:none; cursor:default; }
+
+  .results { display:none; background:var(--accent); border-radius:16px; padding:48px 40px; text-align:center; margin-top:40px; color:#fff; }
+  .results.show { display:block; }
+  .result-score { font-family:'Playfair Display',serif; font-size:88px; font-weight:900; line-height:1; margin-bottom:4px; }
+  .result-label { font-size:14px; color:rgba(255,255,255,0.55); margin-bottom:24px; }
+  .result-bar-wrap { background:rgba(255,255,255,0.15); border-radius:8px; height:10px; margin:0 auto 24px; max-width:360px; overflow:hidden; }
+  .result-bar { height:100%; border-radius:8px; transition:width 1.2s ease; width:0; }
+  .result-badge { display:inline-block; padding:8px 24px; border-radius:20px; font-size:15px; font-weight:700; margin-bottom:14px; }
+  .result-msg { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:10px; }
+  .result-sub { font-size:14px; color:rgba(255,255,255,0.65); max-width:440px; margin:0 auto 32px; line-height:1.65; }
+  .breakdown { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:28px; }
+  .bk-item { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:12px 18px; font-size:12px; color:rgba(255,255,255,0.65); }
+  .bk-item strong { display:block; font-size:24px; font-family:'Playfair Display',serif; font-weight:700; color:#fff; }
+  .retry-btn { padding:10px 24px; background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25); border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; transition:all .15s; font-family:'DM Sans',sans-serif; }
+  .retry-btn:hover { background:rgba(255,255,255,0.2); }
+
+  @media (max-width:500px) { .hero { padding:36px 20px 28px; } .container { padding:28px 16px 60px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">APTIS B1→B2 · Final Evaluation · Day 28</div>
+  <h1>APTIS B2<br>Simulation</h1>
+  <h2>Full skills assessment — all topics covered over 4 weeks</h2>
+  <div class="hero-meta">
+    <span class="hero-chip">📋 40 Questions</span>
+    <span class="hero-chip">⏱ 45–50 minutes</span>
+    <span class="hero-chip">🎯 Target: 80%+</span>
+    <span class="hero-chip">👤 Diego Rengifo</span>
+  </div>
+</div>
+
+<div class="timer-bar">
+  <span>⏱ Elapsed time</span>
+  <span id="timer">00:00</span>
+  <span>Complete all 40 questions before submitting</span>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="prog-text">0 of 40 answered</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div id="quiz-body"></div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submit-btn" onclick="submitQuiz()">Submit Final Evaluation</button>
+  </div>
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+// Timer
+let seconds = 0;
+const timerEl = document.getElementById('timer');
+setInterval(() => {
+  seconds++;
+  const m = String(Math.floor(seconds/60)).padStart(2,'0');
+  const s = String(seconds%60).padStart(2,'0');
+  timerEl.textContent = `${m}:${s}`;
+}, 1000);
+
+const SECS = [
+  {label:"Grammar & Verb Tenses (Full Review)", tag:"GRAMMAR"},
+  {label:"Listening Comprehension Strategies", tag:"LISTENING"},
+  {label:"Reading: Attitude & Inference", tag:"READING"},
+  {label:"Writing: Register & Structure", tag:"WRITING"},
+  {label:"Vocabulary: B2 Range", tag:"VOCAB"},
+];
+
+const questions = [
+  // ── GRAMMAR & TENSES (Q1–10) ──
+  { sec:0, type:"mc", num:1,
+    text:"By 2030, scientists _____ a solution to antibiotic resistance, if current research continues.",
+    opts:["will find","will have found","are finding","have found"], ans:1,
+    exp:"Future perfect (will have found) = an action completed before a specific future time point (2030)." },
+  { type:"mc", num:2,
+    text:"I'd rather you _____ so loudly in the library.",
+    opts:["don't talk","didn't talk","won't talk","hadn't talked"], ans:1,
+    exp:"'I'd rather + subject + past simple' expresses a preference about present/future actions. This is a B2 structure." },
+  { type:"mc", num:3,
+    text:"The building _____ by a famous Colombian architect in 1952.",
+    opts:["designed","was designed","has been designed","is designed"], ans:1,
+    exp:"Passive voice: past simple passive (was + past participle). 'In 1952' indicates a completed past action." },
+  { type:"fill", num:4,
+    text:"Rewrite using the passive: 'They announced the results yesterday.' → 'The results _____ yesterday.'",
+    ans:"were announced",
+    exp:"Past simple passive: were + past participle. The agent ('they') is removed as it's unknown or unimportant." },
+  { type:"mc", num:5,
+    text:"She talks to her plants as if they _____ alive.",
+    opts:["are","were","have been","will be"], ans:1,
+    exp:"'As if' + past subjunctive (were) expresses an unreal/hypothetical comparison — they're not actually alive." },
+  { type:"mc", num:6,
+    text:"He _____ to be the project lead, but he turned it down.",
+    opts:["offered","was offered","has offered","is offering"], ans:1,
+    exp:"Passive voice: 'was offered' — the position was offered TO him (he was the recipient of the action)." },
+  { type:"mc", num:7,
+    text:"If only I _____ harder when I was at school.",
+    opts:["studied","had studied","would study","study"], ans:1,
+    exp:"'If only' + past perfect expresses regret about the past — wishing something had been different." },
+  { type:"mc", num:8,
+    text:"The president is reported _____ the meeting early.",
+    opts:["to leave","to have left","leaving","have left"], ans:1,
+    exp:"'Is reported to have + past participle' = passive reporting structure. 'To have left' refers to a completed past action." },
+  { type:"fill", num:9,
+    text:"Complete with a reporting verb: 'She told me the project _____ (finish) the following week.' (reported speech)",
+    ans:"would be finished",
+    exp:"Reported speech + passive: 'will be finished' → 'would be finished'. Tense shifts back one step in reported speech." },
+  { type:"mc", num:10,
+    text:"Despite _____ the problem clearly, nobody acted.",
+    opts:["explaining","having explained","to explain","explain"], ans:1,
+    exp:"'Despite' + gerund/noun. 'Having explained' (perfect gerund) shows the explaining happened BEFORE nobody acting." },
+
+  // ── LISTENING STRATEGIES (Q11–17) ──
+  { sec:1, type:"mc", num:11,
+    text:"In APTIS Listening Part 3 (two speakers expressing opinions), which approach is MOST effective?",
+    opts:["Listen for facts and statistics only.",
+          "Identify attitude words and signal phrases that show agreement, disagreement or uncertainty.",
+          "Focus only on the speaker who speaks first.",
+          "Write down every word you hear."], ans:1,
+    exp:"The key skill for Part 3 is identifying expressed attitude — not just facts. Words like 'apparently', 'to be honest', 'I'm not convinced' signal speaker opinions." },
+  { type:"mc", num:12,
+    text:"A speaker says: <em>'Well, I suppose it has its advantages, but I'm not entirely convinced it's the right approach.'</em><br>What is the speaker's attitude?",
+    opts:["Strongly supportive","Completely opposed","Reluctantly partially positive, but mainly sceptical","Neutral and objective"], ans:2,
+    exp:"'I suppose' = reluctant, partial acceptance. 'Not entirely convinced' = doubt. Together, this signals qualified agreement with underlying scepticism." },
+  { type:"mc", num:13,
+    text:"Which phrase signals that a speaker is about to CONTRADICT their previous point?",
+    opts:["Furthermore,","In addition,","Having said that,","As a result,"], ans:2,
+    exp:"'Having said that' = 'but' / 'however' — it introduces a contrast or qualification to what was just said." },
+  { type:"mc", num:14,
+    text:"In APTIS Listening Parts 14–15 (long monologues), the questions test your ability to identify the speaker's:",
+    opts:["exact words and statistics","opinion or point of view on specific aspects","background and biography","accent and pronunciation"], ans:1,
+    exp:"Parts 14–15 test whether you understand the speaker's PERSPECTIVE on different aspects of the topic — not just the facts." },
+  { type:"mc", num:15,
+    text:"A speaker says: <em>'Apparently, the new policy has been quite successful.'</em><br>The word 'apparently' tells us:",
+    opts:["The speaker is certain this is true.",
+          "The speaker heard this from someone else or is not fully sure.",
+          "The speaker disagrees with this.",
+          "The speaker is very enthusiastic about this."], ans:1,
+    exp:"'Apparently' = the speaker believes this based on what they've heard, not direct personal knowledge. It signals reported information or mild uncertainty." },
+  { type:"fill", num:16,
+    text:"In APTIS Listening tasks 4–8 (matching speakers to opinions), how many SPEAKERS are there? (write the number as a word)",
+    ans:"four",
+    exp:"APTIS Listening tasks 4–8 feature four different speakers, each giving a short monologue on the same topic. You match each speaker to a piece of information." },
+  { type:"mc", num:17,
+    text:"Which of these is the BEST strategy for APTIS Listening before the audio starts?",
+    opts:["Relax and clear your mind completely.",
+          "Read the questions carefully and underline key words to listen for.",
+          "Guess all the answers in advance.",
+          "Write as many notes as possible without looking at the questions."], ans:1,
+    exp:"Pre-listening: reading and annotating questions activates your knowledge and tells you what information to listen for — a critical B2 exam strategy." },
+
+  // ── READING: ATTITUDE & INFERENCE (Q18–26) ──
+  { sec:2, type:"mc", num:18,
+    text:"<em>'The film, while technically impressive, failed to engage me on an emotional level.'</em><br>The writer's overall opinion of the film is:",
+    opts:["Very positive","Mixed — acknowledges strengths but disappointed overall","Completely negative","Enthusiastic and encouraging"], ans:1,
+    exp:"'While technically impressive' = concession (it HAS a quality), but 'failed to engage emotionally' = the main negative conclusion. This is a balanced but ultimately negative review." },
+  { type:"mc", num:19,
+    text:"<em>'I can't say I'm a huge fan of the new urban development project, if I'm being completely honest.'</em><br>This is an example of:",
+    opts:["Direct criticism","Understatement — a polite way of expressing a negative opinion","Enthusiastic praise","A neutral factual statement"], ans:1,
+    exp:"Understatement is very common in English. 'Can't say I'm a huge fan' = 'I dislike it'. 'If I'm being completely honest' signals a frank opinion is coming." },
+  { type:"mc", num:20,
+    text:"What does 'it's not exactly groundbreaking' mean?",
+    opts:["It is revolutionary and new.","It is ordinary and unimpressive.","It is well-structured.","It is difficult to understand."], ans:1,
+    exp:"'Not exactly groundbreaking' = understated criticism. The speaker means it's ordinary, predictable, or disappointing — the opposite of innovative." },
+  { type:"mc", num:21,
+    text:"In APTIS Reading Part 4 (matching headings), the heading <em>'An Uncertain Future'</em> would most likely match a paragraph about:",
+    opts:["Historical achievements of an organisation",
+          "Doubts and challenges facing an organisation going forward",
+          "The financial success of a project",
+          "A comparison of two different approaches"], ans:1,
+    exp:"'An Uncertain Future' = there are questions, risks, or unknowns about what comes next. Look for words like 'doubt', 'risk', 'unclear', 'concerns' in the paragraph." },
+  { type:"mc", num:22,
+    text:"<em>Person A: 'I'm not particularly fond of travelling by plane. It's the waiting around at airports I find unbearable, more than the flight itself.'</em><br>Person A:",
+    opts:["Loves air travel","Dislikes all forms of travel","Dislikes air travel, especially airports","Is afraid of flying"], ans:2,
+    exp:"'Not particularly fond of' = mild dislike. 'Find unbearable' is stronger — airports specifically are the problem, not fear of flying." },
+  { type:"fill", num:23,
+    text:"In an APTIS reading text: 'I'd be lying if I said the new campus didn't impress me.' This sentence means the writer was: (impressed / not impressed)",
+    ans:"impressed",
+    exp:"Double negative: 'I'd be lying if I said it DIDN'T impress me' = it DID impress me. Recognising double negatives is a key B2 reading skill." },
+  { type:"mc", num:24,
+    text:"Which heading BEST matches this paragraph: <em>'Since its launch, the app has attracted over 50 million users worldwide. Revenue has tripled, and the company is now expanding into Asian markets.'</em>",
+    opts:["An Uncertain Future","Record Holders","A Rocky Start","Controversial Issues"], ans:1,
+    exp:"'50 million users', 'revenue tripled', 'expanding' all point to exceptional success — 'Record Holders' captures this superlative achievement." },
+  { type:"mc", num:25,
+    text:"A text says: <em>'The scheme has been met with widespread scepticism from the scientific community.'</em><br>'Widespread scepticism' means:",
+    opts:["Strong support from many scientists","Confusion among a few scientists","Doubt or disbelief from many scientists","A mixed reaction from scientists"], ans:2,
+    exp:"'Widespread' = affecting many. 'Scepticism' = doubt or disbelief. Together: many scientists doubt or question the scheme." },
+  { type:"mc", num:26,
+    text:"In APTIS Reading Part 1 (choosing words to complete an email/note), what is the KEY skill being tested?",
+    opts:["Speed reading","Understanding of word-level meaning and collocation in context","Summarising long texts","Identifying writer attitude in formal reports"], ans:1,
+    exp:"Part 1 tests whether you can identify the correct word (including collocation, grammar, and meaning) to complete short sentences in a simple text." },
+
+  // ── WRITING: REGISTER & STRUCTURE (Q27–34) ──
+  { sec:3, type:"mc", num:27,
+    text:"Which sentence is most appropriate for a FORMAL email at B2 level?",
+    opts:["I'm pretty upset about the whole thing, honestly.",
+          "I am writing to express my concern regarding the recent changes to the programme.",
+          "Just wanted to let you know I'm not happy with this.",
+          "This isn't really what I expected when I signed up."], ans:1,
+    exp:"Formal register: 'I am writing to', 'express my concern', 'regarding'. Never use contractions or informal expressions in a formal email." },
+  { type:"mc", num:28,
+    text:"Which B2 sentence uses PASSIVE VOICE most effectively?",
+    opts:["Someone has cancelled the event.",
+          "The event has been cancelled due to unforeseen circumstances.",
+          "They cancelled the event because of something unexpected.",
+          "We are cancelling the event."], ans:1,
+    exp:"Passive voice in formal writing avoids identifying who is responsible ('due to unforeseen circumstances' adds professionalism). B2 writing requires confident use of passive structures." },
+  { type:"fill", num:29,
+    text:"Rewrite this sentence using a B2 discourse marker to show CONTRAST: 'The hotel was expensive. The service was poor.' → 'The hotel was expensive; _____, the service was poor.'",
+    ans:"however",
+    exp:"'However' is the most common formal contrast marker between two independent clauses separated by a semicolon. 'Nevertheless' also works." },
+  { type:"mc", num:30,
+    text:"Which B2 phrase CORRECTLY expresses a recommendation in a formal email?",
+    opts:["You should really think about changing this.",
+          "I would strongly recommend reconsidering this approach.",
+          "Change this — it doesn't work.",
+          "Maybe you could try doing something different?"], ans:1,
+    exp:"'I would strongly recommend + gerund' is the ideal formal recommendation structure. It's assertive but polite — exactly B2 level." },
+  { type:"mc", num:31,
+    text:"What makes Diego's writing below B2 level?<br><em>'I think technology is good. I use it every day. It helps me study. I like it a lot.'</em>",
+    opts:["The sentences are too long.","The ideas are irrelevant.","Sentences are too short and repetitive — no subordination, range, or complex vocabulary.","The grammar contains errors."], ans:2,
+    exp:"B2 writing requires: complex sentences, subordination (because/although/which), opinion language, discourse markers, and B2 vocabulary. Short, simple sentences = B1 level." },
+  { type:"mc", num:32,
+    text:"Which opening line is appropriate for an INFORMAL email to a friend about a cancelled event?",
+    opts:["Dear [Name], I am writing with regard to the cancellation.",
+          "Hey! I can't believe the trip got cancelled — are you as disappointed as I am?",
+          "To Whom It May Concern: Regarding the cancellation of the aforementioned event.",
+          "I am informing you of the trip cancellation."], ans:1,
+    exp:"Informal register: first name or informal greeting, contractions, exclamations, direct questions, and colloquial language. No formal vocabulary." },
+  { type:"mc", num:33,
+    text:"In APTIS Writing, which task carries the MOST marks?",
+    opts:["Part 1: Short phrase answers (1–5 words)","Part 2: 20–30 word sentence response","Part 3: Three 40-word group chat responses","Part 4: 120–150 word formal email"], ans:3,
+    exp:"Part 4 is the most complex task and is weighted most heavily. It tests formal register, text organisation, grammar accuracy, and vocabulary range." },
+  { type:"fill", num:34,
+    text:"Complete this formal email sentence: 'I look forward to _____ from you.' (one or two words — the correct gerund form)",
+    ans:"hearing",
+    exp:"'I look forward to hearing from you' is a fixed formal closing phrase. 'Look forward to' is always followed by a gerund (-ing form), not the infinitive." },
+
+  // ── VOCABULARY: B2 RANGE (Q35–40) ──
+  { sec:4, type:"mc", num:35,
+    text:"The word <em>'controversial'</em> best describes:",
+    opts:["Something everyone agrees with","Something that causes strong disagreement or debate","Something that is very expensive","Something that is difficult to find"], ans:1,
+    exp:"'Controversial' = causing or likely to cause argument or disagreement. Used for sensitive topics in politics, ethics, society. Key APTIS topic vocabulary." },
+  { type:"mc", num:36,
+    text:"Choose the correct collocation: 'The new law aims to _____ economic inequality.'",
+    opts:["increase","tackle","grow","ignore"], ans:1,
+    exp:"'Tackle a problem' = deal with / address it seriously. Other B2 collocations: tackle climate change, tackle inequality, tackle crime." },
+  { type:"mc", num:37,
+    text:"Which word CANNOT collocate with 'impact'?",
+    opts:["significant impact","major impact","strong impact","deep impact"], ans:2,
+    exp:"We say 'strong opinion/argument' but not normally 'strong impact'. Common collocations: significant, major, considerable, lasting, profound, positive/negative impact." },
+  { type:"fill", num:38,
+    text:"Complete: 'The charity's work has had a _____ impact on thousands of lives in the region.' (lasting / long / permanent — choose the most common B2 collocation with 'impact')",
+    ans:"lasting",
+    exp:"'Lasting impact' is the most common B2 collocation. It means the effect continues over time. Also correct: 'significant', 'profound', 'positive'." },
+  { type:"mc", num:39,
+    text:"What does <em>'a double-edged sword'</em> mean?",
+    opts:["Something very dangerous","Something that has both advantages and disadvantages","Something that is very expensive","Something used for protection"], ans:1,
+    exp:"'A double-edged sword' is a common idiomatic expression meaning something that has both positive and negative consequences. B2-level figurative language." },
+  { type:"mc", num:40,
+    text:"Which sentence uses B2-level vocabulary MOST effectively?",
+    opts:["The problem is very big and affects many people.",
+          "The issue is quite serious and lots of people are affected.",
+          "The problem has far-reaching consequences and affects a significant proportion of the population.",
+          "It's a big problem and many people are affected by it."], ans:2,
+    exp:"B2 vocabulary: 'far-reaching consequences' (wide effects), 'significant proportion' (formal quantifier), 'population' (precise noun). These replace simple words like 'big', 'lots', 'many people'." },
+];
+
+let answered = {};
+const totalQ = questions.length;
+let currentSec = -1;
+
+function buildQuiz() {
+  const body = document.getElementById('quiz-body');
+  const letters = ['A','B','C','D'];
+  questions.forEach((q, i) => {
+    if (q.sec !== undefined && q.sec !== currentSec) {
+      currentSec = q.sec;
+      const s = SECS[q.sec];
+      const sh = document.createElement('div');
+      sh.className = 'section-head';
+      sh.innerHTML = `<span class="section-num-box">${s.tag}</span>
+        <div class="section-title">${s.label}</div>
+        <span class="section-pts">Questions ${getSecRange(q.sec)}</span>`;
+      body.appendChild(sh);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${i}`;
+
+    if (q.type === 'mc') {
+      card.innerHTML = `
+        <div class="q-num">Question ${q.num} of 40</div>
+        <div class="q-text">${q.text}</div>
+        <div class="opts" id="opts-${i}">
+          ${q.opts.map((o,j)=>`
+            <label class="opt" id="opt-${i}-${j}" onclick="selectOpt(${i},${j})">
+              <input type="radio" name="q${i}" value="${j}">
+              <div class="opt-box">${letters[j]}</div>
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="fb-${i}"></div>`;
+    } else {
+      card.innerHTML = `
+        <div class="q-num">Question ${q.num} of 40</div>
+        <div class="q-text">${q.text}</div>
+        <input class="fill-input" id="fill-${i}" type="text" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')checkFill(${i})">
+        <button class="check-btn" id="fillbtn-${i}" onclick="checkFill(${i})">Check ✓</button>
+        <div class="feedback" id="fb-${i}"></div>`;
+    }
+    body.appendChild(card);
+  });
+}
+
+function getSecRange(sec) {
+  const ranges = ["1–10","11–17","18–26","27–34","35–40"];
+  return ranges[sec] || "";
+}
+
+function selectOpt(qi, oi) {
+  if (answered[qi] !== undefined) return;
+  answered[qi] = oi; updateProgress();
+  const q = questions[qi];
+  document.querySelectorAll(`#opts-${qi} .opt`).forEach((el, j) => {
+    el.classList.add('disabled');
+    if (j === q.ans) el.classList.add('correct-ans');
+    if (j === oi && oi !== q.ans) el.classList.add('wrong-ans');
+    if (j === oi && oi === q.ans) el.classList.add('correct-ans');
+  });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show');
+  if (oi === q.ans) {
+    fb.classList.add('correct');
+    fb.innerHTML = `✅ <strong>Correct!</strong> ${q.exp}`;
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = `❌ <strong>Incorrect.</strong> Correct: <strong>"${q.opts[q.ans]}"</strong>. ${q.exp}`;
+  }
+}
+
+function checkFill(qi) {
+  const input = document.getElementById(`fill-${qi}`);
+  const btn = document.getElementById(`fillbtn-${qi}`);
+  if (answered[qi] !== undefined) return;
+  const userAns = input.value.trim().toLowerCase().replace(/['']/g,"'");
+  const correct = questions[qi].ans.toLowerCase();
+  const alts = {
+    'were announced':['were announced','was announced'],
+    'would be finished':['would be finished','would have been finished'],
+    'four':['four','4'],
+    'impressed':['impressed'],
+    'however':['however','nevertheless','nonetheless'],
+    'hearing':['hearing'],
+    'lasting':['lasting','significant','profound','positive','major'],
+  };
+  const options = alts[correct] || [correct];
+  const isCorrect = options.some(a => userAns === a || userAns.includes(a));
+  answered[qi] = isCorrect ? 1 : 0;
+  input.disabled = true; btn.disabled = true;
+  updateProgress();
+  input.classList.add(isCorrect ? 'correct-input' : 'wrong-input');
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show');
+  if (isCorrect) {
+    fb.classList.add('correct');
+    fb.innerHTML = `✅ <strong>Correct!</strong> ${questions[qi].exp}`;
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = `❌ <strong>Incorrect.</strong> Correct: <strong>"${questions[qi].ans}"</strong>. ${questions[qi].exp}`;
+  }
+}
+
+function updateProgress() {
+  const n = Object.keys(answered).length;
+  const pct = Math.round(n / totalQ * 100);
+  document.getElementById('prog-text').textContent = `${n} of ${totalQ} answered`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function submitQuiz() {
+  let correct = 0;
+  const secScores = {};
+  questions.forEach((q, i) => {
+    const sk = q.sec !== undefined ? q.sec : 0;
+    if (!secScores[sk]) secScores[sk] = {c:0,t:0};
+    secScores[sk].t++;
+    if (q.type==='mc' && answered[i]===q.ans) { correct++; secScores[sk].c++; }
+    if (q.type==='fill' && answered[i]===1) { correct++; secScores[sk].c++; }
+  });
+
+  const pct = Math.round(correct / totalQ * 100);
+  const isB2 = pct >= 80;
+  const isNear = pct >= 70;
+  const barColor = isB2 ? '#c8922a' : isNear ? '#4ade80' : '#f87171';
+  const badge = isB2 ? '🏆 B2 CONFIRMED' : isNear ? '⚠️ B2 NEARLY THERE' : '📚 KEEP PRACTISING';
+  const badgeBg = isB2 ? 'rgba(200,146,42,0.3)' : isNear ? 'rgba(74,222,128,0.2)' : 'rgba(248,113,113,0.2)';
+  const msg = isB2 ? 'Congratulations — you are ready for your APTIS exam!' : isNear ? 'Strong effort — a little more practice will get you there.' : 'Review your weakest areas and keep going.';
+  const sub = isB2 ? 'You have demonstrated B2-level competency across grammar, listening strategies, reading, writing, and vocabulary. You are ready to sit the real APTIS exam.' : 'Focus on the sections with the lowest scores in the breakdown below. Use your study plan resources and practise timed tests before your exam.';
+
+  const elapsed = timerEl.textContent;
+  let bkHtml = '';
+  Object.keys(secScores).forEach(k => {
+    const s = secScores[k];
+    bkHtml += `<div class="bk-item"><strong>${s.c}/${s.t}</strong>${SECS[k]?.label?.split(' (')[0]||'Section'}</div>`;
+  });
+
+  const res = document.getElementById('results');
+  res.innerHTML = `
+    <div class="result-score">${pct}%</div>
+    <div class="result-label">${correct} of ${totalQ} correct · Time: ${elapsed}</div>
+    <div class="result-bar-wrap"><div class="result-bar" id="rbar" style="background:${barColor}"></div></div>
+    <div class="result-badge" style="background:${badgeBg};color:#fff;border:1px solid rgba(255,255,255,0.2)">${badge}</div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-sub">${sub}</div>
+    <div class="breakdown">${bkHtml}</div>
+    <button class="retry-btn" onclick="location.reload()">🔄 Retry Final Test</button>`;
+  res.classList.add('show');
+  setTimeout(() => { document.getElementById('rbar').style.width = pct+'%'; }, 100);
+  res.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('submit-btn').disabled = true;
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
