@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking Assessment — Conditionals — Diego</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0e0c0a;
+    --paper:    #1a1612;
+    --card:     #211d19;
+    --border:   #332e28;
+    --ink:      #f0ece4;
+    --muted:    #7a7268;
+    --subtle:   #3a3530;
+
+    --c1:       #d4884a;   /* 1st — amber */
+    --c1-dim:   #2a1a0a;
+    --c2:       #4a9e7c;   /* 2nd — teal */
+    --c2-dim:   #0a1e18;
+    --c3:       #7a6ec0;   /* 3rd — violet */
+    --c3-dim:   #120e2a;
+    --cm:       #c06070;   /* mixed — rose */
+    --cm-dim:   #2a0e14;
+
+    --gold:     #C8A84B;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 3rem 2rem 2rem;
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .header-left .kicker {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+  .header-left h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .header-left .sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.7;
+    max-width: 400px;
+  }
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── GOLD LINE ── */
+  .gold-line {
+    height: 1px;
+    max-width: 860px;
+    margin: 0 auto;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0.4;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    max-width: 860px;
+    margin: 1.75rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .filter-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+  .filter-btn.f1.active { background: var(--c1); border-color: var(--c1); }
+  .filter-btn.f2.active { background: var(--c2); border-color: var(--c2); }
+  .filter-btn.f3.active { background: var(--c3); border-color: var(--c3); }
+  .filter-btn.fm.active { background: var(--cm); border-color: var(--cm); }
+
+  .shuffle-btn {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 18px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .shuffle-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* ── GRID ── */
+  .grid {
+    max-width: 860px;
+    margin: 1.75rem auto 0;
+    padding: 0 2rem 4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+    cursor: default;
+    position: relative;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+  .card.hidden {
+    display: none;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Colour accent bar top */
+  .card-bar {
+    height: 3px;
+    width: 100%;
+  }
+  .card.t1 .card-bar { background: var(--c1); }
+  .card.t2 .card-bar { background: var(--c2); }
+  .card.t3 .card-bar { background: var(--c3); }
+  .card.tm .card-bar { background: var(--cm); }
+
+  .card-inner {
+    padding: 1.4rem 1.6rem 1.5rem;
+  }
+
+  /* Type badge */
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border: 1px solid;
+  }
+  .card.t1 .card-badge { color: var(--c1); background: var(--c1-dim); border-color: #5a3010; }
+  .card.t2 .card-badge { color: var(--c2); background: var(--c2-dim); border-color: #0e3a28; }
+  .card.t3 .card-badge { color: var(--c3); background: var(--c3-dim); border-color: #2a2060; }
+  .card.tm .card-badge { color: var(--cm); background: var(--cm-dim); border-color: #5a1a28; }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .card.t1 .badge-dot { background: var(--c1); }
+  .card.t2 .badge-dot { background: var(--c2); }
+  .card.t3 .badge-dot { background: var(--c3); }
+  .card.tm .badge-dot { background: var(--cm); }
+
+  /* Question number */
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    float: right;
+    margin-top: 2px;
+  }
+
+  /* Question text */
+  .card-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin-bottom: 1.1rem;
+    font-weight: 400;
+  }
+  .card-q em { font-style: italic; color: #c8b890; }
+
+  /* Formula hint */
+  .card-formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--subtle);
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+    display: inline-block;
+  }
+
+  /* Prompt chips */
+  .card-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.1rem;
+  }
+  .prompt-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--subtle);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  /* Teacher notes (toggleable) */
+  .card-notes-toggle {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: color 0.15s;
+    margin-top: 4px;
+  }
+  .card-notes-toggle:hover { color: var(--gold); }
+  .toggle-icon { font-size: 12px; transition: transform 0.2s; }
+  .card-notes-toggle.open .toggle-icon { transform: rotate(180deg); }
+
+  .card-notes {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border-left: 2px solid var(--gold);
+    background: #1e1a0e;
+    font-size: 13px;
+    line-height: 1.75;
+    color: #c8b460;
+  }
+  .card-notes strong { font-weight: 600; color: #e0c870; }
+
+  /* Score section */
+  .card-score {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--subtle);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .score-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .score-dot {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--subtle);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    position: relative;
+  }
+  .score-dot:hover { border-color: var(--gold); }
+  .score-dot.filled { background: var(--gold); border-color: var(--gold); }
+  .score-dot.filled::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--bg);
+    font-family: sans-serif;
+  }
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    margin-left: 4px;
+    min-width: 28px;
+  }
+  .clear-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 4px;
+    transition: color 0.15s;
+  }
+  .clear-score:hover { color: var(--cm); }
+
+  /* ── SUMMARY BAR ── */
+  .summary {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(14,12,10,0.96);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    padding: 12px 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    z-index: 100;
+  }
+  .summary-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .summary-scores {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .sum-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+  .sum-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .sum-label { color: var(--muted); }
+  .sum-val { color: var(--ink); font-weight: 500; }
+  .summary-total {
+    margin-left: auto;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+  .summary-total span { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .print-btn-fixed {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .print-btn-fixed:hover { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; padding: 0 1rem 5rem; }
+    .header { padding: 2rem 1rem 1.5rem; }
+    .header-right { display: none; }
+    .controls { padding: 0 1rem; }
+    .summary { gap: 0.75rem; }
+    .summary-total { font-size: 15px; }
+  }
+
+  @media print {
+    body { background: white; color: black; }
+    body::before { display: none; }
+    .summary { display: none; }
+    .controls { display: none; }
+    .card { break-inside: avoid; background: white; border: 1px solid #ccc; }
+    .card-badge { color: black; background: #eee; border-color: #ccc; }
+    .card-q { color: black; }
+    .card-formula { background: #f5f5f5; color: #555; }
+    .card-notes { background: #fffbe6; color: #555; }
+    .score-dot { border: 1px solid #ccc; background: #f5f5f5; }
+    .score-dot.filled { background: #c8a84b; }
+    .card-bar { print-color-adjust: exact; }
+    .prompt-chip { background: #eee; color: #555; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="kicker">La Teacher Language Academy · Speaking Assessment</div>
+    <h1>Conditionals<br><em>Diego</em></h1>
+    <div class="sub">20 speaking questions across all four conditional types. Click ▾ on any card to reveal teacher notes and expected structures. Score each response with the dots.</div>
+  </div>
+  <div class="header-right">
+    <div class="legend-item"><span class="legend-dot" style="background:var(--c1)"></span>1st Conditional — real / possible</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--c2)"></span>2nd Conditional — imaginary now</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--c3)"></span>3rd Conditional — past regret</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--cm)"></span>Mixed Conditional — past → present</div>
+  </div>
+</div>
+<div class="gold-line"></div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="filter-btn active" onclick="filterCards('all', this)">All (20)</button>
+  <button class="filter-btn f1" onclick="filterCards('t1', this)">1st</button>
+  <button class="filter-btn f2" onclick="filterCards('t2', this)">2nd</button>
+  <button class="filter-btn f3" onclick="filterCards('t3', this)">3rd</button>
+  <button class="filter-btn fm" onclick="filterCards('tm', this)">Mixed</button>
+  <button class="shuffle-btn" onclick="shuffleCards()">⇄ Shuffle</button>
+</div>
+
+<!-- CARD GRID -->
+<div class="grid" id="grid">
+
+  <!-- ═══════════════ 1ST CONDITIONAL ═══════════════ -->
+
+  <div class="card t1">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>1st Conditional</div>
+      <span class="card-num">#01</span>
+      <div class="card-q">What will you do <em>if it rains</em> this weekend and you had plans to go out?</div>
+      <div class="card-formula">if + present simple → will + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">stay home</span>
+        <span class="prompt-chip">find indoor plan</span>
+        <span class="prompt-chip">reschedule</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If it rains, I will / I'll…" Listen for correct use of present simple in the if-clause (NOT "if it will rain"). Check Diego uses <em>will</em> or a contracted form <em>'ll</em> in the result clause. A natural follow-up: "And what if it stops raining in the afternoon?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t1">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>1st Conditional</div>
+      <span class="card-num">#02</span>
+      <div class="card-q"><em>If you get a promotion</em> at work this year, how will you celebrate?</div>
+      <div class="card-formula">if + present simple → will + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">go out to dinner</span>
+        <span class="prompt-chip">travel</span>
+        <span class="prompt-chip">tell family</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I get a promotion, I'll celebrate by…" This question is close to Diego's professional goals, so it should generate natural, motivated speech. Watch for: use of <em>if</em> vs <em>when</em> (both acceptable here, but notice which Diego chooses). Push for elaboration: "Why would you choose that?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t1">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>1st Conditional</div>
+      <span class="card-num">#03</span>
+      <div class="card-q">What will happen <em>if you don't practise English</em> outside of class?</div>
+      <div class="card-formula">if + present simple (negative) → will + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">forget things</span>
+        <span class="prompt-chip">progress slowly</span>
+        <span class="prompt-chip">lose confidence</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I don't practise, I won't improve / I'll forget…" This tests the <em>negative if-clause</em>. Check Diego doesn't say "If I will not practise…" — a very common mistake. Great opportunity to extend to: "So what will you do to make sure you do practise?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t1">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>1st Conditional</div>
+      <span class="card-num">#04</span>
+      <div class="card-q"><em>Unless something changes</em>, do you think you'll still be in your current job in 5 years?</div>
+      <div class="card-formula">unless = if not · if + present simple → will</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">stay or leave?</span>
+        <span class="prompt-chip">new opportunity</span>
+        <span class="prompt-chip">career goals</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "Unless something changes, I'll probably stay…" or "If nothing changes, I might look for something new." Tests understanding of <em>unless</em> as a 1st conditional variant. Notice if Diego uses <em>unless</em> spontaneously or avoids it. A good push: "What would need to change for you to leave?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t1">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>1st Conditional</div>
+      <span class="card-num">#05</span>
+      <div class="card-q">What advice will you give a friend <em>if they tell you they want to learn English</em>?</div>
+      <div class="card-formula">if + present simple → will + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">find a teacher</span>
+        <span class="prompt-chip">watch series</span>
+        <span class="prompt-chip">be consistent</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If they tell me they want to learn English, I'll tell them to…" This is a practical, personalised context. Tests whether Diego can produce the 1st conditional in a giving-advice scenario. Also tests modal alternatives: <em>should, might, could</em> in the result clause. Allow these — they're correct and natural.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 2ND CONDITIONAL ═══════════════ -->
+
+  <div class="card t2">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>2nd Conditional</div>
+      <span class="card-num">#06</span>
+      <div class="card-q"><em>If you could live anywhere in the world</em>, where would you go and why?</div>
+      <div class="card-formula">if + past simple → would + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">city or nature?</span>
+        <span class="prompt-chip">country / climate</span>
+        <span class="prompt-chip">lifestyle reasons</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I could live anywhere, I would choose… because…" This is a classic 2nd conditional opener that generates long, natural answers. Key error to watch for: "If I can live anywhere, I will go…" (mixing 1st and 2nd). Also check <em>would</em> is used, not <em>will</em>. Follow-up: "What would you miss about Colombia?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t2">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>2nd Conditional</div>
+      <span class="card-num">#07</span>
+      <div class="card-q"><em>If you were the director of your company</em>, what is the first thing you would change?</div>
+      <div class="card-formula">if + past simple (were) → would + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">salary</span>
+        <span class="prompt-chip">schedule / remote</span>
+        <span class="prompt-chip">team / culture</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I were the director, I would change…" Specifically tests <em>were</em> (not <em>was</em>) in the if-clause. At B1+, both <em>was</em> and <em>were</em> are heard in speech, but note which Diego uses. This connects to his professional goal context. Great elaboration question: "Why would you change that first?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t2">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>2nd Conditional</div>
+      <span class="card-num">#08</span>
+      <div class="card-q">What would you do <em>if you suddenly had a free month with no responsibilities</em>?</div>
+      <div class="card-formula">if + past simple → would + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">travel</span>
+        <span class="prompt-chip">learn something</span>
+        <span class="prompt-chip">rest / hobbies</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had a free month, I would…" Very open-ended — good for generating extended speech. Watch for natural use of <em>would</em>. Also a good moment to see if Diego uses <em>might</em> or <em>could</em> as softer alternatives ("I might travel to…", "I could also…"). These are correct and show good range.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t2">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>2nd Conditional</div>
+      <span class="card-num">#09</span>
+      <div class="card-q"><em>If a stranger offered you a well-paid job in another city</em>, would you accept it? Why / why not?</div>
+      <div class="card-formula">if + past simple → would + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">family ties</span>
+        <span class="prompt-chip">salary / risk</span>
+        <span class="prompt-chip">conditions?</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If a stranger offered me that, I wouldn't accept it without… / I might consider it if…" Good for testing the 2nd conditional in a real dilemma. Watch for conditional chaining — Diego might produce a 2nd conditional inside a 2nd conditional ("If they offered me X, I would ask if they could also Y…"). This is advanced and excellent.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t2">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>2nd Conditional</div>
+      <span class="card-num">#10</span>
+      <div class="card-q"><em>If English weren't important for your career</em>, would you still want to learn it?</div>
+      <div class="card-formula">if + past simple (weren't) → would + infinitive</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">intrinsic motivation</span>
+        <span class="prompt-chip">travel / culture</span>
+        <span class="prompt-chip">honest reflection</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If English weren't important for my career, I think I would / wouldn't still learn it because…" This is a reflective, introspective question that tests genuine use of the 2nd conditional. Also tests <em>weren't</em> as subjunctive. Note whether Diego produces a natural or hesitant answer — this reveals fluency with the structure.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 3RD CONDITIONAL ═══════════════ -->
+
+  <div class="card t3">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>3rd Conditional</div>
+      <span class="card-num">#11</span>
+      <div class="card-q"><em>If you had studied a different subject at university</em>, how do you think your life would have been different?</div>
+      <div class="card-formula">if + past perfect → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">different job</span>
+        <span class="prompt-chip">different city</span>
+        <span class="prompt-chip">regret or relief?</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had studied medicine, my life would have been very different…" The 3rd conditional is often the hardest. Listen carefully for <em>had studied</em> (not "if I studied") and <em>would have been</em> (not "would be"). Common mistakes: "If I would have studied…" — this is always wrong. Allow contracted forms: "I'd have…", "my life'd have been…"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t3">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>3rd Conditional</div>
+      <span class="card-num">#12</span>
+      <div class="card-q">Think of a decision you made in the past. <em>If you hadn't made that decision</em>, what would have happened?</div>
+      <div class="card-formula">if + past perfect (negative) → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">job / move</span>
+        <span class="prompt-chip">relationship</span>
+        <span class="prompt-chip">missed opportunity</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I hadn't taken that job, I would have…" Highly personal — generates authentic, motivated speech. This tests the <em>negative</em> 3rd conditional. Give Diego a moment to think before answering. Follow-up: "Do you regret that decision now?" — this might lead naturally into a mixed conditional!
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t3">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>3rd Conditional</div>
+      <span class="card-num">#13</span>
+      <div class="card-q"><em>If you had started learning English ten years earlier</em>, how would things be different for you today?</div>
+      <div class="card-formula">if + past perfect → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">more opportunities</span>
+        <span class="prompt-chip">more confidence</span>
+        <span class="prompt-chip">different path</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had started earlier, I would have had more opportunities / I would have been more confident by now." Note: "how things would be different today" naturally invites a <em>mixed conditional</em> in the result clause ("…I would be more fluent now"). This is a great bridge question between 3rd and mixed. Note which structure Diego uses spontaneously.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t3">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>3rd Conditional</div>
+      <span class="card-num">#14</span>
+      <div class="card-q">Think of a mistake you made at work or in life. <em>If you had known then what you know now</em>, would you have done things differently?</div>
+      <div class="card-formula">if + past perfect → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">work mistake</span>
+        <span class="prompt-chip">personal decision</span>
+        <span class="prompt-chip">lesson learned</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had known what I know now, I would definitely have done things differently…" This is a reflective, emotionally engaging question. The 3rd conditional is its most natural here. Also tests: "Yes, I would have / No, I wouldn't have." Push for elaboration. Common error to watch: "I would have did…" instead of "I would have done…"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t3">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>3rd Conditional</div>
+      <span class="card-num">#15</span>
+      <div class="card-q"><em>If you had been born in a different country</em>, which one would you have chosen and why?</div>
+      <div class="card-formula">if + past perfect (passive) → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">Europe / Asia / US</span>
+        <span class="prompt-chip">culture / opportunity</span>
+        <span class="prompt-chip">language advantage?</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had been born in…, I would have chosen… because…" Playful, imaginative question — good for mid-session energy. Tests the passive construction in the if-clause (<em>had been born</em>). Also naturally leads to discussion of how that would affect present life (possible mixed conditional). Note if Diego moves between tenses fluently.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ MIXED CONDITIONAL ═══════════════ -->
+
+  <div class="card tm">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>Mixed Conditional</div>
+      <span class="card-num">#16</span>
+      <div class="card-q"><em>If you had taken a different career path</em>, do you think you would be happier in your work <em>now</em>?</div>
+      <div class="card-formula">if + past perfect → would + infinitive (present result)</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">past choice</span>
+        <span class="prompt-chip">current feeling</span>
+        <span class="prompt-chip">present life now</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had taken a different path, I would be / I wouldn't be…" The <em>now</em> in the question is a signal word — it anchors the result in the present. The key difference from a 3rd conditional: the result is present (<em>would be</em>) not past (<em>would have been</em>). If Diego says "I would have been happier" — gently note the mixed version and ask: "And how about right now?"
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tm">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>Mixed Conditional</div>
+      <span class="card-num">#17</span>
+      <div class="card-q"><em>If you had moved abroad when you were younger</em>, where do you think you would be living right now?</div>
+      <div class="card-formula">if + past perfect → would + be + -ing (present continuous)</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">different city</span>
+        <span class="prompt-chip">different lifestyle</span>
+        <span class="prompt-chip">different you?</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had moved abroad, I would be living in… right now." This specifically tests the <em>present continuous</em> version of the mixed conditional result clause. Harder than the basic form. If Diego says "I would have lived in…" — correct by asking "And where would you be living TODAY?" to signal the present result. This is one of the trickiest mixed conditional forms.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tm">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>Mixed Conditional</div>
+      <span class="card-num">#18</span>
+      <div class="card-q"><em>If you were more organised as a person</em>, do you think things would have gone differently in a specific situation in the past?</div>
+      <div class="card-formula">if + past simple (present trait) → would have + past participle</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">work project</span>
+        <span class="prompt-chip">study / exam</span>
+        <span class="prompt-chip">personal plan</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I were more organised, that situation would have gone better." This is the <em>reverse mixed conditional</em> — a present/general trait causing a past result. It's rarer and harder. The if-clause uses past simple (2nd conditional style) but the result refers to the past. Be patient — this is genuinely complex. Great if Diego produces it naturally; treat it as a bonus achievement.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tm">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>Mixed Conditional</div>
+      <span class="card-num">#19</span>
+      <div class="card-q"><em>If you hadn't met the people who influenced you most</em>, who do you think you would be today?</div>
+      <div class="card-formula">if + past perfect → would + be (present result)</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">mentor / teacher</span>
+        <span class="prompt-chip">friend / family</span>
+        <span class="prompt-chip">identity & values</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I hadn't met them, I wouldn't be the person I am today…" Deep, identity-level question — often produces the most authentic and extended speech. "Who would you be today?" is the present-result anchor. Note: Diego might use "I would have been different" (3rd) vs "I would be different now" (mixed). Both appear — discuss the nuance if he produces both naturally.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tm">
+    <div class="card-bar"></div>
+    <div class="card-inner">
+      <div class="card-badge"><span class="badge-dot"></span>Mixed Conditional</div>
+      <span class="card-num">#20</span>
+      <div class="card-q"><em>If you had invested in learning English five years ago</em>, how different would your professional life be at this moment?</div>
+      <div class="card-formula">if + past perfect → would + be + different (now)</div>
+      <div class="card-prompts">
+        <span class="prompt-chip">more opportunities</span>
+        <span class="prompt-chip">different position</span>
+        <span class="prompt-chip">more confidence now</span>
+      </div>
+      <button class="card-notes-toggle" onclick="toggleNotes(this)"><span class="toggle-icon">▾</span> Teacher notes</button>
+      <div class="card-notes">
+        <strong>Expected structure:</strong> "If I had invested in English earlier, my professional life would be very different now." Perfect closing question — ties directly to Diego's personal motivation. The present-result clause ("would be different now / at this moment") is the key marker of the mixed conditional. This question often produces powerful, motivated answers. End with: "So what are you going to do from now on?" — leads naturally into a 1st conditional to close the loop.
+      </div>
+      <div class="card-score">
+        <span class="score-label">Score</span>
+        <div class="score-dots" data-max="3"></div>
+        <span class="score-val">0/3</span>
+        <button class="clear-score" onclick="clearScore(this)">✕</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+<!-- SUMMARY BAR -->
+<div class="summary">
+  <div class="summary-title">Session score</div>
+  <div class="summary-scores">
+    <div class="sum-item"><span class="sum-dot" style="background:var(--c1)"></span><span class="sum-label">1st:</span><span class="sum-val" id="s1">0/15</span></div>
+    <div class="sum-item"><span class="sum-dot" style="background:var(--c2)"></span><span class="sum-label">2nd:</span><span class="sum-val" id="s2">0/15</span></div>
+    <div class="sum-item"><span class="sum-dot" style="background:var(--c3)"></span><span class="sum-label">3rd:</span><span class="sum-val" id="s3">0/15</span></div>
+    <div class="sum-item"><span class="sum-dot" style="background:var(--cm)"></span><span class="sum-label">Mixed:</span><span class="sum-val" id="sm">0/15</span></div>
+  </div>
+  <div class="summary-total" id="total">0 <span>/ 60 pts</span></div>
+  <button class="print-btn-fixed" onclick="window.print()">🖨 Print</button>
+</div>
+
+<script>
+// ── TOGGLE NOTES ──
+function toggleNotes(btn) {
+  btn.classList.toggle('open');
+  var notes = btn.nextElementSibling;
+  notes.style.display = notes.style.display === 'block' ? 'none' : 'block';
+}
+
+// ── SCORE DOTS ──
+function buildScoreDots() {
+  document.querySelectorAll('.score-dots').forEach(function(wrap) {
+    var max = parseInt(wrap.getAttribute('data-max'));
+    for (var i = 1; i <= max; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'score-dot';
+      dot.setAttribute('data-val', i);
+      dot.onclick = function() { clickDot(this); };
+      wrap.appendChild(dot);
+    }
+  });
+}
+
+function clickDot(dot) {
+  var wrap = dot.parentElement;
+  var val = parseInt(dot.getAttribute('data-val'));
+  var dots = wrap.querySelectorAll('.score-dot');
+  var currentFilled = wrap.querySelectorAll('.score-dot.filled').length;
+
+  // If clicking the last filled dot, clear all
+  if (val === currentFilled) {
+    dots.forEach(function(d) { d.classList.remove('filled'); });
+    updateScoreVal(wrap, 0);
+  } else {
+    dots.forEach(function(d) {
+      d.classList.toggle('filled', parseInt(d.getAttribute('data-val')) <= val);
+    });
+    updateScoreVal(wrap, val);
+  }
+  updateTotals();
+}
+
+function clearScore(btn) {
+  var wrap = btn.parentElement.querySelector('.score-dots');
+  wrap.querySelectorAll('.score-dot').forEach(function(d) { d.classList.remove('filled'); });
+  updateScoreVal(wrap, 0);
+  updateTotals();
+}
+
+function updateScoreVal(wrap, val) {
+  var max = parseInt(wrap.getAttribute('data-max'));
+  wrap.nextElementSibling.textContent = val + '/' + max;
+}
+
+function updateTotals() {
+  var types = ['t1','t2','t3','tm'];
+  var ids   = ['s1','s2','s3','sm'];
+  var grand = 0;
+  types.forEach(function(type, i) {
+    var total = 0;
+    document.querySelectorAll('.card.' + type + ' .score-dot.filled').forEach(function() { total++; });
+    document.getElementById(ids[i]).textContent = total + '/15';
+    grand += total;
+  });
+  document.getElementById('total').innerHTML = grand + ' <span>/ 60 pts</span>';
+}
+
+// ── FILTER ──
+function filterCards(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(function(card) {
+    if (type === 'all') {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.toggle('hidden', !card.classList.contains(type));
+    }
+  });
+}
+
+// ── SHUFFLE ──
+function shuffleCards() {
+  var grid = document.getElementById('grid');
+  var cards = Array.from(grid.children);
+  for (var i = cards.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    grid.appendChild(cards[j]);
+    cards.splice(j, 1);
+    cards.splice(i, 0, grid.children[i]);
+  }
+  // Re-trigger animation
+  grid.querySelectorAll('.card').forEach(function(card, idx) {
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = 'fadeUp 0.35s ease ' + (idx * 0.03) + 's both';
+  });
+}
+
+buildScoreDots();
+</script>
+
+</body>
+</html>
