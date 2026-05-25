@@ -1,0 +1,338 @@
+
+<style>
+  .sec-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 4px; cursor: pointer; font-size: 13px; color: var(--color-text-secondary); transition: all .2s; white-space: nowrap; }
+  .sec-btn.active { border-bottom-color: #378ADD; color: #185FA5; font-weight: 500; }
+  .sec-btn:hover:not(.active) { color: var(--color-text-primary); }
+  .tip-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .tip-icon { width: 32px; height: 32px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .tip-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+  .tip-body { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .warn-card { background: #FAEEDA; border-radius: var(--border-radius-md); padding: 10px 14px; margin-bottom: 10px; font-size: 13px; color: #633806; display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid #EF9F27; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; }
+  .good-card { background: #EAF3DE; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; color: #27500A; display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid #639922; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; color: var(--color-text-primary); cursor: pointer; }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item.done { color: var(--color-text-tertiary); text-decoration: line-through; }
+  .check-box { width: 18px; height: 18px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .check-box.done { background: #EAF3DE; border-color: #639922; }
+  .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin: 10px 0 16px; }
+  .progress-fill { height: 100%; background: #639922; border-radius: 2px; transition: width .3s; }
+  .section-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .overview-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; text-align: center; cursor: pointer; transition: background .2s; }
+  .overview-card:hover { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); }
+  .ov-icon { font-size: 20px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .ov-label { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .ov-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden">Aptis test preparation tips guide</h2>
+
+<div style="padding: 1rem 0 0">
+
+  <div style="display:flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; overflow-x:auto">
+    <button class="sec-btn active" onclick="show('overview')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Overview</button>
+    <button class="sec-btn" onclick="show('grammar')" style="margin-left:16px"><i class="ti ti-pencil" aria-hidden="true"></i> Grammar & vocab</button>
+    <button class="sec-btn" onclick="show('reading')" style="margin-left:16px"><i class="ti ti-book" aria-hidden="true"></i> Reading</button>
+    <button class="sec-btn" onclick="show('listening')" style="margin-left:16px"><i class="ti ti-headphones" aria-hidden="true"></i> Listening</button>
+    <button class="sec-btn" onclick="show('speaking')" style="margin-left:16px"><i class="ti ti-microphone" aria-hidden="true"></i> Speaking</button>
+    <button class="sec-btn" onclick="show('writing')" style="margin-left:16px"><i class="ti ti-writing" aria-hidden="true"></i> Writing</button>
+    <button class="sec-btn" onclick="show('checklist')" style="margin-left:16px"><i class="ti ti-checkbox" aria-hidden="true"></i> Checklist</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <div class="section-overview">
+      <div class="overview-card" onclick="show('grammar')">
+        <div class="ov-icon"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        <div class="ov-label">Grammar & vocab</div>
+        <div class="ov-sub">Part 1 · ~25 min</div>
+      </div>
+      <div class="overview-card" onclick="show('reading')">
+        <div class="ov-icon"><i class="ti ti-book" aria-hidden="true"></i></div>
+        <div class="ov-label">Reading</div>
+        <div class="ov-sub">Part 2 · ~35 min</div>
+      </div>
+      <div class="overview-card" onclick="show('listening')">
+        <div class="ov-icon"><i class="ti ti-headphones" aria-hidden="true"></i></div>
+        <div class="ov-label">Listening</div>
+        <div class="ov-sub">Part 3 · ~40 min</div>
+      </div>
+      <div class="overview-card" onclick="show('speaking')">
+        <div class="ov-icon"><i class="ti ti-microphone" aria-hidden="true"></i></div>
+        <div class="ov-label">Speaking</div>
+        <div class="ov-sub">Part 4 · ~12 min</div>
+      </div>
+      <div class="overview-card" onclick="show('writing')">
+        <div class="ov-icon"><i class="ti ti-writing" aria-hidden="true"></i></div>
+        <div class="ov-label">Writing</div>
+        <div class="ov-sub">Part 5 · ~45 min</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-info-circle" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">What is Aptis?</div>
+        <div class="tip-body">Aptis is a flexible English test created by the British Council. It tests Grammar & Vocabulary, Reading, Listening, Speaking, and Writing. You can take all four skills or just specific ones. Results are given on the CEFR scale (A1 to C).</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-clock" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">General strategy</div>
+        <div class="tip-body">Always read instructions carefully. Manage your time — don't get stuck on one question. If you're unsure, make your best guess and move on. There is no negative marking.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#FAEEDA; color:#633806"><i class="ti ti-device-laptop" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">It's computer-based</div>
+        <div class="tip-body">Aptis is taken on a computer. Practice typing quickly and accurately. Get familiar with the interface format — you can't go back to previous sections once they're submitted.</div>
+      </div>
+    </div>
+    <button onclick="sendPrompt('Give me a study plan for the Aptis test over 4 weeks ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Get a 4-week study plan ↗</button>
+  </div>
+
+  <!-- GRAMMAR & VOCAB -->
+  <div id="tab-grammar" style="display:none">
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Know the format</div>
+        <div class="tip-body">This section has 50 questions: word-in-context, word relationships (e.g. synonyms, antonyms), and grammar structures. Each answer is a single word or short option — it's fast-paced.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-books" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Build vocabulary in context</div>
+        <div class="tip-body">Don't memorise word lists alone. Read articles and note how words are used in sentences. Focus on collocations (e.g. "make a decision", "take a break") and common phrasal verbs.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-refresh" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Review key grammar areas</div>
+        <div class="tip-body">Focus on: verb tenses, prepositions, articles (a/an/the), relative clauses, conditionals, and modal verbs. These are the most frequently tested structures in Aptis.</div>
+      </div>
+    </div>
+    <div class="warn-card">
+      <i class="ti ti-alert-triangle" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Time is tight here — aim for about 30 seconds per question. Don't overthink; your first instinct is usually correct.</span>
+    </div>
+    <div class="good-card">
+      <i class="ti ti-bulb" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Use elimination: cross out answers that are clearly wrong, then choose from the remaining options. This improves your odds significantly.</span>
+    </div>
+    <button onclick="sendPrompt('Give me 10 practice grammar questions at B2 level for Aptis ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Practice grammar questions ↗</button>
+  </div>
+
+  <!-- READING -->
+  <div id="tab-reading" style="display:none">
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Know the format</div>
+        <div class="tip-body">4 parts with increasing difficulty: matching statements to short texts, ordering sentences in a text, matching people's opinions, and long reading with multiple choice.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-scan" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Skim and scan first</div>
+        <div class="tip-body">Always skim the text for general meaning before reading the questions. Then scan for specific information. Don't read word by word — it wastes precious time.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-arrows-sort" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Sentence ordering tip</div>
+        <div class="tip-body">Look for connecting words (however, therefore, moreover, then) and pronouns that refer back to previous sentences. These are your clues for the correct order.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#FAEEDA; color:#633806"><i class="ti ti-clock" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Time management</div>
+        <div class="tip-body">Spend more time on Part 4 (long text). Give roughly 5 min to Parts 1–2, 8 min to Part 3, and 12 min to Part 4. Leave 2 minutes at the end to check.</div>
+      </div>
+    </div>
+    <div class="good-card">
+      <i class="ti ti-bulb" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Read English news websites (BBC, The Guardian) daily. This builds both speed and comprehension for the text styles used in Aptis.</span>
+    </div>
+    <button onclick="sendPrompt('Create an Aptis-style reading exercise for B2 level ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Get a reading exercise ↗</button>
+  </div>
+
+  <!-- LISTENING -->
+  <div id="tab-listening" style="display:none">
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Know the format</div>
+        <div class="tip-body">4 parts: monologues with multiple choice, dialogues with multiple choice, identifying opinions of different speakers, and a long listening with note-completion.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-eye" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Read questions before listening</div>
+        <div class="tip-body">Use the brief pause before each recording to read all questions. This tells you exactly what to listen for and helps you predict the topic and vocabulary.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-users" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Speaker identification (Part 3)</div>
+        <div class="tip-body">In the multi-speaker section, listen carefully for attitude words (I think, I believe, In my opinion, I'm not sure…). Each speaker has a distinct viewpoint — focus on who says what, not just what is said.</div>
+      </div>
+    </div>
+    <div class="warn-card">
+      <i class="ti ti-alert-triangle" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>You usually hear each recording only once. Stay focused — if you miss something, don't panic. Move on and answer what you can.</span>
+    </div>
+    <div class="good-card">
+      <i class="ti ti-bulb" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Train your ear daily: podcasts, BBC radio, TED Talks, and YouTube in English. Vary the accents — British, American, Australian — as Aptis includes diverse speakers.</span>
+    </div>
+    <button onclick="sendPrompt('What listening resources are best for Aptis preparation? ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Best listening resources ↗</button>
+  </div>
+
+  <!-- SPEAKING -->
+  <div id="tab-speaking" style="display:none">
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Know the format</div>
+        <div class="tip-body">4 parts recorded by computer — no live examiner: personal questions, describing a photo/image, comparing and giving opinions, and an extended topic discussion.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-microphone-2" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Keep talking — don't leave silence</div>
+        <div class="tip-body">You are scored on fluency. If you don't know a word, describe it instead. Use fillers naturally: "That's an interesting question…", "Let me think for a moment…" to buy thinking time.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-photo" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Photo description strategy</div>
+        <div class="tip-body">Describe what you see (people, place, action), then speculate (it might be…, they could be…), then give your opinion or relate it to your experience. Structure = more marks.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-balance" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Comparing and giving opinions</div>
+        <div class="tip-body">Use comparison phrases: "While X is…, Y tends to be…", "Both options have advantages, but…". Give and justify opinions: "I believe… because…", "In my view… which means that…"</div>
+      </div>
+    </div>
+    <div class="warn-card">
+      <i class="ti ti-alert-triangle" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Speaking into a computer feels strange at first. Practice recording yourself on your phone so silence and the machine format don't catch you off guard on test day.</span>
+    </div>
+    <button onclick="sendPrompt('Give me 5 Aptis speaking Part 4 topic questions to practise ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Speaking practice questions ↗</button>
+  </div>
+
+  <!-- WRITING -->
+  <div id="tab-writing" style="display:none">
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#E6F1FB; color:#185FA5"><i class="ti ti-list-check" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Know the format</div>
+        <div class="tip-body">4 parts: writing words to complete a social media profile, short messages in a chat thread, an informal email, and a formal essay or report (~200–300 words).</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-sitemap" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Plan before you write</div>
+        <div class="tip-body">Spend 2–3 minutes planning your essay. Note your main idea, two or three supporting points, and a conclusion. A structured response always scores better than a longer unorganised one.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#EAF3DE; color:#27500A"><i class="ti ti-adjustments" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Match the register</div>
+        <div class="tip-body">Parts 1–3 are informal (social media, chat, email to a friend). Part 4 is formal. Shift your tone: informal uses contractions and casual phrases; formal avoids them and uses complex sentences.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon" style="background:#FAEEDA; color:#633806"><i class="ti ti-clock" aria-hidden="true"></i></div>
+      <div>
+        <div class="tip-title">Leave time to check</div>
+        <div class="tip-body">Save at least 3–4 minutes to proofread your essay. Check: spelling, subject-verb agreement, verb tenses, punctuation, and word count. Errors that could have been fixed hurt your score the most.</div>
+      </div>
+    </div>
+    <div class="good-card">
+      <i class="ti ti-bulb" aria-hidden="true" style="font-size:16px; flex-shrink:0; margin-top:1px"></i>
+      <span>Learn useful linkers by heart: "Furthermore…", "On the other hand…", "As a result…", "In conclusion…". Using them correctly shows command of cohesion — a key marking criterion.</span>
+    </div>
+    <button onclick="sendPrompt('Give me an Aptis Writing Part 4 essay prompt and evaluate my answer ↗')" style="margin-top:6px; width:100%; padding:10px; cursor:pointer; font-size:14px; border-radius:var(--border-radius-md)">Practice essay prompt ↗</button>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div id="tab-checklist" style="display:none">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px">
+      <div style="font-size:14px; font-weight:500">Test-day readiness</div>
+      <div style="font-size:13px; color:var(--color-text-secondary)" id="check-count">0 / 10 done</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div id="checklist-box"></div>
+  </div>
+</div>
+
+<script>
+const sections = ['overview','grammar','reading','listening','speaking','writing','checklist'];
+
+function show(name) {
+  sections.forEach(s => { document.getElementById('tab-'+s).style.display = s===name?'block':'none'; });
+  document.querySelectorAll('.sec-btn').forEach((b,i) => b.classList.toggle('active', sections[i]===name));
+  if (name==='checklist') buildChecklist();
+}
+
+const checks = [
+  "I have confirmed my test date, time, and location",
+  "I know which Aptis components I am taking",
+  "I have practised all four skills at least once",
+  "I have timed myself under exam conditions",
+  "I have done listening practice with different accents",
+  "I have practised speaking aloud and recording myself",
+  "I have written at least two formal essays",
+  "I have reviewed my key grammar weak points",
+  "I know what ID to bring and have it ready",
+  "I have planned how to travel to the test centre",
+];
+
+let done = {};
+
+function buildChecklist() {
+  const c = document.getElementById('checklist-box');
+  if (c.children.length) return;
+  c.innerHTML = checks.map((t, i) => `
+    <div class="checklist-item${done[i]?' done':''}" id="ci${i}" onclick="toggleCheck(${i})">
+      <div class="check-box${done[i]?' done':''}" id="cb${i}">
+        ${done[i]?'<i class="ti ti-check" style="font-size:13px;color:#27500A" aria-hidden="true"></i>':''}
+      </div>
+      <span>${t}</span>
+    </div>`).join('');
+  updateProgress();
+}
+
+function toggleCheck(i) {
+  done[i] = !done[i];
+  const item = document.getElementById('ci'+i);
+  const box = document.getElementById('cb'+i);
+  item.classList.toggle('done', done[i]);
+  box.classList.toggle('done', done[i]);
+  box.innerHTML = done[i] ? '<i class="ti ti-check" style="font-size:13px;color:#27500A" aria-hidden="true"></i>' : '';
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = checks.length;
+  const count = Object.values(done).filter(Boolean).length;
+  document.getElementById('prog-fill').style.width = Math.round(count/total*100)+'%';
+  document.getElementById('check-count').textContent = count+' / '+total+' done';
+}
+</script>
